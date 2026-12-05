@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/theme.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integrity Verification — OT Security</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/shared.css">
+<style>
+  .verification-hero {
+    text-align: center;
+    padding: 44px 32px;
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .verification-hero .hero-icon-box {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .verification-hero.valid .hero-icon-box {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid var(--success-border);
+  }
+  .verification-hero.invalid .hero-icon-box {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger-border);
+  }
+  .verification-hero h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.015em;
+  }
+  .verification-hero.valid h2 { color: var(--success); }
+  .verification-hero.invalid h2 { color: var(--danger); }
+  .verification-hero p {
+    color: var(--slate-500);
+    font-size: 14px;
+  }
+
+  .issue-card {
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    border-left: 5px solid var(--danger);
+    padding: 16px 20px;
+    border-radius: var(--radius-md);
+    margin-bottom: 14px;
+    font-size: 13.5px;
+    color: #7F1D1D;
+  }
+  .issue-card strong {
+    color: var(--danger);
+    font-size: 14px;
+    letter-spacing: 0.02em;
+  }
+</style>
+</head>
+<body>
+
+  <header id="appNavbar"></header>
+
+  <main>
+    <div class="page-header">
+      <h1 class="page-title">Cryptographic Integrity Verification</h1>
+      <p class="page-desc">Mathematical proof auditing comparing live SHA-256 block hashes against immutable write-once backups.</p>
+    </div>
+
+    <div id="loadingMsg">Initializing cryptographic validator...</div>
+
+    <div id="content" style="display:none;">
+      <div class="controls-card" style="margin-bottom:24px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:700;">Automated Ledger Audit</h3>
+          <p style="font-size:13px; color:var(--slate-500);">Executes full mathematical chain validation across genesis to tip.</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-outline" id="simulateTamperBtn" style="border-color:var(--danger); color:var(--danger);" title="Intentionally alter a block in database to demonstrate live tamper detection and restoration">Simulate Tamper Attack</button>
+          <button class="btn btn-primary" id="verifyBtn">Run Integrity Audit</button>
+        </div>
+      </div>
+
+      <div id="statusHero"></div>
+      <div id="issuesList"></div>
+    </div>
+  </main>
+
+  <script src="js/pagesConfig.js"></script>
+  <script>window.PAGE_ID = "integrity-verification";</script>
+  <script src="js/navbar.js"></script>
+  <script src="js/pageGuard.js"></script>
+  <script src="js/integrity-verification.js"></script>
+
+</body>
+</html>

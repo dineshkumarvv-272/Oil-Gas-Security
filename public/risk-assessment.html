@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/theme.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risk Assessment — OT Security</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/shared.css">
+<style>
+  .risk-hero-card {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 28px 32px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    border-left: 6px solid var(--success);
+  }
+  .risk-hero-card.medium { border-left-color: var(--warning); }
+  .risk-hero-card.high { border-left-color: var(--danger); }
+
+  .risk-score-badge {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .score-dial {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 24px;
+    font-family: var(--font-mono);
+    border: 3px solid var(--success);
+    color: var(--success);
+    background: var(--success-bg);
+  }
+  .risk-hero-card.medium .score-dial {
+    border-color: var(--warning);
+    color: var(--warning);
+    background: var(--warning-bg);
+  }
+  .risk-hero-card.high .score-dial {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: var(--danger-bg);
+  }
+  .score-dial .sub {
+    font-size: 8.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.8;
+  }
+
+  .section-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--slate-500);
+    letter-spacing: 0.05em;
+    margin: 32px 0 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .factor-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .factor-item {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    border-left: 4px solid var(--success);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .factor-item:hover {
+    box-shadow: var(--shadow-md);
+  }
+  .factor-item.warn {
+    border-left-color: var(--warning);
+  }
+  .factor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .factor-title {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--slate-900);
+  }
+  .factor-detail {
+    font-size: 13px;
+    color: var(--slate-500);
+    line-height: 1.5;
+    margin-top: 4px;
+  }
+  .factor-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--slate-100);
+  }
+
+  .factor-badge {
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .factor-badge.pass { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+  .factor-badge.warn { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
+
+  .gauges-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+  }
+  .gauge-card {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-sm);
+  }
+  .gauge-val {
+    font-size: 26px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--slate-900);
+    margin: 8px 0;
+  }
+  .gauge-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: var(--slate-100);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  .gauge-bar-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+  }
+  .gauge-bar-fill.warn {
+    background: var(--warning);
+  }
+  .gauge-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--slate-400);
+    font-family: var(--font-mono);
+    margin-top: 8px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--slate-900);
+    color: white;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
+    font-size: 13.5px;
+    font-weight: 500;
+    z-index: 9999;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+  <header id="appNavbar"></header>
+
+  <main>
+    <div class="page-header">
+      <h1 class="page-title">Operational Risk Assessment</h1>
+      <p class="page-desc">Comprehensive system posture calculation analyzing sensor data stability, cryptographic validity, and threat surface.</p>
+    </div>
+
+    <div id="loadingMsg">Calculating risk posture...</div>
+
+    <div id="content" style="display:none;">
+      <div id="riskHero"></div>
+
+      <div class="section-label">
+        <span>Evaluated Operational Risk Factors</span>
+        <button class="btn btn-outline" id="refreshRiskBtn" style="padding:6px 14px; font-size:12px;">Refresh Assessment</button>
+      </div>
+
+      <div class="factor-list" id="factorList"></div>
+
+      <div class="section-label">Live Process Safety Envelopes</div>
+      <div class="gauges-grid" id="sensorGauges"></div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="js/pagesConfig.js"></script>
+  <script>window.PAGE_ID = "risk-assessment";</script>
+  <script src="js/navbar.js"></script>
+  <script src="js/pageGuard.js"></script>
+  <script src="js/risk-assessment.js"></script>
+
+</body>
+</html>

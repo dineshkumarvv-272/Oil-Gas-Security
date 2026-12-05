@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/theme.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sensor Monitoring — OT Security</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/shared.css">
+<style>
+  .telemetry-controls-card {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .feed-status-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94A3B8;
+    display: inline-block;
+  }
+  .pulse-dot.active {
+    background: var(--success);
+    box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.7);
+    animation: pulse 1.8s infinite;
+  }
+
+  .sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .sensor-card {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    border-top: 4px solid var(--slate-700);
+  }
+  .sensor-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: #CBD5E1;
+  }
+  .sensor-card.temp { border-top-color: #0284C7; }
+  .sensor-card.pressure { border-top-color: #6366F1; }
+  .sensor-card.flow { border-top-color: #0D9488; }
+
+  .sensor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .sensor-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--slate-900);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .sensor-state {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    background: var(--slate-100);
+    color: var(--slate-600);
+    letter-spacing: 0.03em;
+  }
+  .sensor-state.optimal { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+  .sensor-state.warning { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
+  .sensor-state.critical { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+
+  .sensor-body {
+    margin: 10px 0 16px 0;
+  }
+  .sensor-value {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--slate-900);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .sensor-unit {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--slate-400);
+    margin-left: 6px;
+  }
+  .sensor-trend {
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--slate-500);
+  }
+
+  .gauge-track {
+    background: var(--slate-100);
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 16px 0 8px 0;
+  }
+  .gauge-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+    background: var(--slate-600);
+  }
+  .sensor-card.temp .gauge-fill { background: linear-gradient(90deg, #38BDF8, #0284C7); }
+  .sensor-card.pressure .gauge-fill { background: linear-gradient(90deg, #818CF8, #4F46E5); }
+  .sensor-card.flow .gauge-fill { background: linear-gradient(90deg, #2DD4BF, #0D9488); }
+
+  .gauge-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--slate-400);
+    font-weight: 500;
+  }
+
+  .sensor-footer {
+    border-top: 1px solid var(--slate-100);
+    padding-top: 12px;
+    font-size: 12px;
+    color: var(--slate-500);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .telemetry-sync-card {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 16px 22px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .sync-badge {
+    background: var(--slate-100);
+    color: var(--slate-800);
+    padding: 3px 10px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    border: 1px solid var(--slate-200);
+  }
+  .chain-link-btn {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .chain-link-btn:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+  <header id="appNavbar"></header>
+
+  <main>
+    <div class="page-header">
+      <h1 class="page-title">Industrial Sensor Monitoring</h1>
+      <p class="page-desc">Continuous real-time process monitoring, safe operational thresholds, and blockchain verification.</p>
+    </div>
+
+    <div id="loadingMsg">Synchronizing sensor data...</div>
+
+    <div id="content" style="display:none;">
+      <div class="telemetry-controls-card">
+        <div>
+          <h3 style="font-size:16px; font-weight:700;">Live Sensor Feed</h3>
+          <div class="feed-status-wrapper">
+            <span class="pulse-dot" id="feedPulse"></span>
+            <span id="feedStatusText" style="font-size:13px; font-weight:600;">Checking status...</span>
+          </div>
+          <p id="profileNoteText" style="margin-top:6px; font-size:12px; color:var(--slate-400);">OT Sensor Sampling Interval: 5 seconds</p>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-start" id="startBtn">Start Monitoring</button>
+          <button class="btn btn-stop" id="stopBtn">Stop Monitoring</button>
+        </div>
+      </div>
+
+      <div class="sensor-grid">
+        <!-- Temperature -->
+        <div class="sensor-card temp">
+          <div class="sensor-header">
+            <span class="sensor-title">Temperature</span>
+            <span class="sensor-state" id="tempState">Optimal</span>
+          </div>
+          <div class="sensor-body">
+            <div class="sensor-value" id="tempValue">—<span class="sensor-unit">°C</span></div>
+            <div class="sensor-trend" id="tempTrend">• Stable</div>
+            <div class="gauge-track">
+              <div class="gauge-fill" id="tempGauge"></div>
+            </div>
+            <div class="gauge-labels">
+              <span id="tempMin">60°C</span>
+              <span>Safe Band</span>
+              <span id="tempMax">90°C</span>
+            </div>
+          </div>
+          <div class="sensor-footer">
+            <span>Range: <strong id="tempRangeText">60 – 90 °C</strong></span>
+            <span id="tempPercent">--%</span>
+          </div>
+        </div>
+
+        <!-- Pressure -->
+        <div class="sensor-card pressure">
+          <div class="sensor-header">
+            <span class="sensor-title">System Pressure</span>
+            <span class="sensor-state" id="pressureState">Optimal</span>
+          </div>
+          <div class="sensor-body">
+            <div class="sensor-value" id="pressureValue">—<span class="sensor-unit">PSI</span></div>
+            <div class="sensor-trend" id="pressureTrend">• Stable</div>
+            <div class="gauge-track">
+              <div class="gauge-fill" id="pressureGauge"></div>
+            </div>
+            <div class="gauge-labels">
+              <span id="pressureMin">100 PSI</span>
+              <span>Safe Band</span>
+              <span id="pressureMax">140 PSI</span>
+            </div>
+          </div>
+          <div class="sensor-footer">
+            <span>Range: <strong id="pressureRangeText">100 – 140 PSI</strong></span>
+            <span id="pressurePercent">--%</span>
+          </div>
+        </div>
+
+        <!-- Flow Rate -->
+        <div class="sensor-card flow">
+          <div class="sensor-header">
+            <span class="sensor-title">Flow Rate</span>
+            <span class="sensor-state" id="flowState">Optimal</span>
+          </div>
+          <div class="sensor-body">
+            <div class="sensor-value" id="flowValue">—<span class="sensor-unit">L/min</span></div>
+            <div class="sensor-trend" id="flowTrend">• Stable</div>
+            <div class="gauge-track">
+              <div class="gauge-fill" id="flowGauge"></div>
+            </div>
+            <div class="gauge-labels">
+              <span id="flowMin">400 L/min</span>
+              <span>Safe Band</span>
+              <span id="flowMax">600 L/min</span>
+            </div>
+          </div>
+          <div class="sensor-footer">
+            <span>Range: <strong id="flowRangeText">400 – 600 L/min</strong></span>
+            <span id="flowPercent">--%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modbus TCP Industrial Register Map -->
+      <div class="card" style="margin-bottom: 24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <div>
+            <h3 style="font-size:15px; font-weight:700;">Modbus TCP Industrial Register Map</h3>
+            <p style="font-size:12.5px; color:var(--slate-500); margin:0;">Standard ICS PLC memory mapping (Port 502 / Slave ID: 0x01 / Function: 0x03 Read Holding Registers)</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="status-pill valid" style="font-size:11px;">
+              <span class="pulse-dot active" style="width:6px; height:6px;"></span>
+              POLLING (5000ms)
+            </span>
+            <span class="badge badge-neutral" style="font-family:var(--font-mono); font-size:11px;">TCP/502</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" style="font-size:12.5px;">
+            <thead>
+              <tr>
+                <th>Register</th>
+                <th>Type</th>
+                <th>Channel / Parameter</th>
+                <th>Units</th>
+                <th>Raw Register (Hex / Int)</th>
+                <th>Scaled Process Value</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code style="font-family:var(--font-mono); color:var(--primary);">40001</code></td>
+                <td>Holding Register (16-bit)</td>
+                <td><strong>Primary Boiler Temperature</strong></td>
+                <td>°C</td>
+                <td id="modbusRawTemp" style="font-family:var(--font-mono);">—</td>
+                <td id="modbusScaledTemp" style="font-family:var(--font-mono); font-weight:700;">—</td>
+                <td><span class="status-pill valid" id="modbusTempStatus">NOMINAL</span></td>
+              </tr>
+              <tr>
+                <td><code style="font-family:var(--font-mono); color:var(--primary);">40002</code></td>
+                <td>Holding Register (16-bit)</td>
+                <td><strong>Main Line System Pressure</strong></td>
+                <td>PSI</td>
+                <td id="modbusRawPress" style="font-family:var(--font-mono);">—</td>
+                <td id="modbusScaledPress" style="font-family:var(--font-mono); font-weight:700;">—</td>
+                <td><span class="status-pill valid" id="modbusPressStatus">NOMINAL</span></td>
+              </tr>
+              <tr>
+                <td><code style="font-family:var(--font-mono); color:var(--primary);">40003</code></td>
+                <td>Holding Register (16-bit)</td>
+                <td><strong>Coolant Circulation Flow Rate</strong></td>
+                <td>L/min</td>
+                <td id="modbusRawFlow" style="font-family:var(--font-mono);">—</td>
+                <td id="modbusScaledFlow" style="font-family:var(--font-mono); font-weight:700;">—</td>
+                <td><span class="status-pill valid" id="modbusFlowStatus">NOMINAL</span></td>
+              </tr>
+              <tr>
+                <td><code style="font-family:var(--font-mono); color:var(--primary);">00001</code></td>
+                <td>Discrete Coil (1-bit)</td>
+                <td><strong>Emergency Safety Trip Relay</strong></td>
+                <td>BOOL</td>
+                <td style="font-family:var(--font-mono);">0x00 (0)</td>
+                <td style="font-family:var(--font-mono); font-weight:700;">CLOSED (SAFE)</td>
+                <td><span class="status-pill valid">ARMED</span></td>
+              </tr>
+              <tr>
+                <td><code style="font-family:var(--font-mono); color:var(--primary);">00002</code></td>
+                <td>Discrete Coil (1-bit)</td>
+                <td><strong>Main Process Feed Pump</strong></td>
+                <td>BOOL</td>
+                <td id="modbusPumpRaw" style="font-family:var(--font-mono);">0x01 (1)</td>
+                <td id="modbusPumpScaled" style="font-family:var(--font-mono); font-weight:700;">RUNNING</td>
+                <td><span class="status-pill valid" id="modbusPumpStatus">ONLINE</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Blockchain Sync Ribbon -->
+      <div class="telemetry-sync-card">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-weight:600;">Cryptographic Ledger Block:</span>
+          <span class="sync-badge" id="blockBadge">#—</span>
+          <span id="lastUpdated" style="color:var(--slate-400); font-size:12.5px;">Waiting for readings...</span>
+        </div>
+        <a href="blockchain-explorer.html" class="chain-link-btn">Inspect in Blockchain Explorer →</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/pagesConfig.js"></script>
+  <script>window.PAGE_ID = "sensor-monitoring";</script>
+  <script src="js/navbar.js"></script>
+  <script src="js/pageGuard.js"></script>
+  <script src="js/sensor-monitoring.js"></script>
+
+</body>
+</html>

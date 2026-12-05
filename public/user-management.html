@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/theme.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Access Management — OT Security</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/shared.css">
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .role-tag {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: var(--slate-100);
+    border: 1px solid var(--slate-200);
+    color: var(--slate-700);
+    letter-spacing: 0.03em;
+  }
+  .role-tag.admin {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1e40af;
+  }
+  .badge-protected {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #1e40af;
+    background: #dbeafe;
+    border: 1px solid #bfdbfe;
+    padding: 3px 9px;
+    border-radius: var(--radius-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .badge-readonly {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--slate-500);
+    background: var(--slate-100);
+    border: 1px solid var(--slate-200);
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  html.dark-theme .badge-protected,
+  body.dark-theme .badge-protected {
+    background: rgba(56, 189, 248, 0.15) !important;
+    border-color: rgba(56, 189, 248, 0.35) !important;
+    color: #38bdf8 !important;
+  }
+  html.dark-theme .badge-readonly,
+  body.dark-theme .badge-readonly {
+    background: #181b22 !important;
+    border-color: #2e3442 !important;
+    color: #919baa !important;
+  }
+  html.dark-theme .role-tag.admin,
+  body.dark-theme .role-tag.admin {
+    background: rgba(56, 189, 248, 0.15) !important;
+    border-color: rgba(56, 189, 248, 0.35) !important;
+    color: #38bdf8 !important;
+  }
+  .status-badge-active {
+    color: var(--success);
+    font-weight: 600;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .status-badge-inactive {
+    color: var(--danger);
+    font-weight: 600;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .table-actions {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+  .btn-table-action {
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--slate-300);
+    background: white;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--slate-700);
+    transition: all 0.15s ease;
+  }
+  .btn-table-action:hover {
+    background: var(--slate-100);
+    color: var(--slate-900);
+  }
+
+  .lockdown-card {
+    background: #FFF5F5;
+    border: 1px solid #FED7D7;
+    border-radius: var(--radius-lg);
+    padding: 22px 26px;
+    margin-bottom: 24px;
+    border-left: 5px solid var(--danger);
+  }
+  .lockdown-card h3 {
+    color: var(--danger);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  .lockdown-card p {
+    font-size: 13px;
+    color: var(--slate-600);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .lockdown-roles {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .lockdown-roles label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--slate-800);
+    cursor: pointer;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  .lockdown-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+
+  <header id="appNavbar"></header>
+
+  <main>
+    <div class="page-header">
+      <h1 class="page-title">Identity & Access Management</h1>
+      <p class="page-desc">Role-based access control, account provisioning, credential administration, and emergency facility lockdowns.</p>
+    </div>
+
+    <div id="loadingMsg">Loading identity records...</div>
+
+    <div id="content" style="display:none;">
+      <!-- Emergency Lockdown Banner (Admin Only) -->
+      <div class="lockdown-card" id="lockdownCard" style="display:none;">
+        <h3>Emergency Facility Access Lockdown</h3>
+        <p>Immediately deactivates all active accounts across selected operator or analyst tiers. Administrative accounts remain active to maintain system continuity.</p>
+        <div class="lockdown-roles">
+          <label><input type="checkbox" value="operator" class="lockdown-role-checkbox"> Operators</label>
+          <label><input type="checkbox" value="security_analyst" class="lockdown-role-checkbox"> Security Analysts</label>
+          <label><input type="checkbox" value="auditor" class="lockdown-role-checkbox"> Compliance Auditors</label>
+        </div>
+        <div class="lockdown-actions">
+          <button class="btn btn-danger" id="fullLockdownBtn" style="background:#881337; border-color:#9f1239; box-shadow:0 0 10px rgba(159, 18, 57, 0.35);" title="Immediately lock all roles and all non-admin accounts with confirmation">Full Facility Lockdown</button>
+          <button class="btn btn-danger" id="lockdownBtn">Execute Role Lockdown</button>
+          <button class="btn btn-outline" id="liftLockdownBtn">Lift Emergency Locks</button>
+        </div>
+        <p class="status-msg" id="lockdownStatusMsg"></p>
+      </div>
+
+      <div class="layout">
+        <!-- Provision Account Form -->
+        <form class="form-card" id="createUserForm">
+          <h3 style="font-size:16px; font-weight:700; margin-bottom:18px;">Provision New Account</h3>
+
+          <div class="field">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" placeholder="First and last name" required>
+          </div>
+
+          <div class="field">
+            <label for="email">Account Email</label>
+            <input type="email" id="email" placeholder="user@otsecurity.com" required>
+          </div>
+
+          <div class="field">
+            <label for="password">Temporary Password</label>
+            <input type="text" id="password" placeholder="Minimum 6 characters" required minlength="6">
+          </div>
+
+          <div class="field">
+            <label for="role">Authorized Role</label>
+            <select id="role" required></select>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">Provision Identity</button>
+          <p class="status-msg" id="statusMsg"></p>
+        </form>
+
+        <!-- Users Ledger Table -->
+        <div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Identity Name</th>
+                <th>Account Email</th>
+                <th>Role Tier</th>
+                <th>Access Status</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Edit User Modal (Admin only) -->
+  <div class="modal-overlay" id="editUserModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div class="modal-title">Edit Account Identity</div>
+        <button class="modal-close-btn" id="closeEditModalBtn" title="Close dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="editUserForm">
+        <div class="modal-body">
+          <input type="hidden" id="editUid">
+          
+          <div class="field">
+            <label for="editName">Operator Full Name</label>
+            <input type="text" id="editName" required placeholder="Full Name">
+          </div>
+
+          <div class="field">
+            <label for="editEmail">Account Email Address</label>
+            <input type="email" id="editEmail" required placeholder="user@otsecurity.com">
+          </div>
+
+          <div class="field">
+            <label for="editRole">Assigned Role Tier</label>
+            <select id="editRole" required>
+              <option value="operator">Operator</option>
+              <option value="security_analyst">Security Analyst</option>
+              <option value="auditor">Auditor</option>
+            </select>
+          </div>
+
+          <p class="status-msg" id="editStatusMsg"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelEditBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveEditBtn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/pagesConfig.js"></script>
+  <script>window.PAGE_ID = "user-management";</script>
+  <script src="js/navbar.js"></script>
+  <script src="js/pageGuard.js"></script>
+  <script src="js/user-management.js"></script>
+
+</body>
+</html>

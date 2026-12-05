@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/theme.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — OT Security</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/shared.css">
+<style>
+  .dashboard-welcome-banner {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 26px 30px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    border-left: 4px solid var(--primary);
+  }
+  .welcome-titles h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--slate-900);
+    letter-spacing: -0.015em;
+    margin-bottom: 4px;
+  }
+  .welcome-titles p {
+    font-size: 13.5px;
+    color: var(--slate-500);
+  }
+  .system-status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    padding: 8px 16px;
+    border-radius: 24px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--slate-700);
+  }
+  .status-pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.7);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.6); }
+    70% { box-shadow: 0 0 0 8px rgba(5, 150, 105, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+  }
+
+  .denied-msg {
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: var(--danger);
+    padding: 12px 18px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    margin-bottom: 20px;
+    display: none;
+    font-weight: 500;
+  }
+
+  .page-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .page-card {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    text-decoration: none;
+    color: var(--slate-900);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 160px;
+  }
+
+  .page-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: #CBD5E1;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .page-card .icon-wrapper {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #F0F9FF;
+    border: 1px solid #BAE6FD;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .page-card:hover .icon-wrapper {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+
+  .page-card .arrow-icon {
+    color: var(--slate-300);
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+
+  .page-card:hover .arrow-icon {
+    color: var(--primary);
+    transform: translateX(3px);
+  }
+
+  .page-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--slate-900);
+    margin-bottom: 6px;
+  }
+
+  .page-card p {
+    font-size: 13px;
+    color: var(--slate-500);
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+  <header id="appNavbar"></header>
+
+  <main>
+    <div id="loadingMsg">Loading dashboard controls...</div>
+
+    <div id="content" style="display:none;">
+      <div class="dashboard-welcome-banner">
+        <div class="welcome-titles">
+          <h2 id="welcomeHeading">Control Center Overview</h2>
+          <p>Access authorized OT security modules, cryptographic audit tools, and sensor pipelines.</p>
+        </div>
+        <div class="system-status-indicator">
+          <span class="status-pulse-dot"></span>
+          <span>SYSTEM ONLINE — ENCRYPTED</span>
+        </div>
+      </div>
+
+      <div class="denied-msg" id="deniedMsg">
+        Access restricted: Your role does not have authorization to view that section.
+      </div>
+
+      <div class="page-grid" id="pageGrid"></div>
+    </div>
+  </main>
+
+  <script src="js/pagesConfig.js"></script>
+  <script>window.PAGE_ID = "dashboard";</script>
+  <script src="js/navbar.js"></script>
+  <script src="js/hub.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,7 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Devices\414275c3a9b9\ServicesFor289529470a12\{0000110b-0000-1000-8000-00805f9b34fb}]
+"Instance"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Devices\414275c3a9b9\ServicesFor289529470a12\{0000111e-0000-1000-8000-00805f9b34fb}]
+"Instance"=dword:00000001

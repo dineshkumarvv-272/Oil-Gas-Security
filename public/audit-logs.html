@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/theme.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compliance Audit Logs — OT Security</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/shared.css">
+<style>
+  .audit-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .audit-metric-card {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-left: 4px solid var(--slate-800);
+  }
+  .audit-metric-card.security { border-left-color: var(--danger); }
+  .audit-metric-card.admin { border-left-color: var(--primary); }
+  .audit-metric-card.actors { border-left-color: var(--warning); }
+
+  .audit-metric-card .num {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--slate-900);
+    font-family: var(--font-mono);
+  }
+  .audit-metric-card .title {
+    font-size: 11px;
+    color: var(--slate-500);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .audit-controls {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 16px 22px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .audit-search-wrapper {
+    display: flex;
+    align-items: center;
+    background: var(--slate-50);
+    border: 1px solid var(--slate-300);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    flex: 1;
+    max-width: 380px;
+  }
+  .audit-search-wrapper input {
+    border: none;
+    outline: none;
+    background: transparent;
+    width: 100%;
+    font-size: 13.5px;
+    font-family: var(--font-sans);
+    color: var(--slate-900);
+    padding: 0;
+  }
+  .audit-category-filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .audit-filter-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--slate-200);
+    background: var(--slate-50);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slate-600);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .audit-filter-chip.active {
+    background: var(--slate-900);
+    color: white;
+    border-color: var(--slate-900);
+  }
+
+  .audit-type-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .badge-auth { background: #E0F2FE; color: #0369A1; border: 1px solid #BAE6FD; }
+  .badge-user { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+  .badge-security { background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; }
+  .badge-report { background: #DCFCE7; color: #15803D; border: 1px solid #BBF7D0; }
+
+  .actor-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--slate-900);
+  }
+  .actor-role-chip {
+    font-size: 10px;
+    background: var(--slate-100);
+    border: 1px solid var(--slate-200);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--slate-600);
+    letter-spacing: 0.03em;
+  }
+
+  .audit-details-text {
+    font-size: 13px;
+    color: var(--slate-800);
+    line-height: 1.45;
+  }
+  .audit-raw-btn {
+    background: none;
+    border: none;
+    color: var(--primary);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 0;
+    margin-top: 5px;
+    display: inline-block;
+    font-weight: 600;
+  }
+  .audit-raw-btn:hover { text-decoration: underline; }
+  .audit-raw-box {
+    display: none;
+    background: var(--slate-900);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    margin-top: 6px;
+    color: #38BDF8;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+</style>
+</head>
+<body>
+
+  <header id="appNavbar"></header>
+
+  <main>
+    <div class="page-header">
+      <h1 class="page-title">Compliance Audit Logs</h1>
+      <p class="page-desc">Forensic event trail recording authentication, user provisioning, emergency locks, and administrative actions.</p>
+    </div>
+
+    <div id="loadingMsg">Retrieving audit records...</div>
+
+    <div id="content" style="display:none;">
+      <!-- Stats Overview -->
+      <div class="audit-metrics-grid">
+        <div class="audit-metric-card">
+          <span class="num" id="metricTotal">0</span>
+          <span class="title">Total Recorded Logs</span>
+        </div>
+        <div class="audit-metric-card security">
+          <span class="num" id="metricSecurity">0</span>
+          <span class="title">Security Detections</span>
+        </div>
+        <div class="audit-metric-card admin">
+          <span class="num" id="metricAdmin">0</span>
+          <span class="title">Administrative Actions</span>
+        </div>
+        <div class="audit-metric-card actors">
+          <span class="num" id="metricActors">0</span>
+          <span class="title">Active Operators</span>
+        </div>
+      </div>
+
+      <!-- Controls Toolbar -->
+      <div class="audit-controls">
+        <div class="audit-search-wrapper">
+          <input type="text" id="auditSearchInput" placeholder="Filter logs by actor, action, email, or keyword...">
+        </div>
+
+        <div class="audit-category-filters" id="categoryFilters">
+          <button class="audit-filter-chip active" data-cat="all">All Events</button>
+          <button class="audit-filter-chip" data-cat="auth">Authentication</button>
+          <button class="audit-filter-chip" data-cat="user">Identity & Access</button>
+          <button class="audit-filter-chip" data-cat="security">Security & Defense</button>
+          <button class="audit-filter-chip" data-cat="report">Reports</button>
+        </div>
+
+        <button class="btn btn-outline" id="exportCsvBtn">Export CSV Report</button>
+      </div>
+
+      <!-- Audit Table -->
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:170px;">Timestamp</th>
+            <th style="width:150px;">Category</th>
+            <th style="width:200px;">Actor Identity</th>
+            <th>Forensic Event Summary</th>
+          </tr>
+        </thead>
+        <tbody id="logsTableBody"></tbody>
+      </table>
+
+      <p class="footnote" style="margin-top:20px; text-align:center;" id="summaryText"></p>
+    </div>
+  </main>
+
+  <script src="js/pagesConfig.js"></script>
+  <script>window.PAGE_ID = "audit-logs";</script>
+  <script src="js/navbar.js"></script>
+  <script src="js/pageGuard.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/audit-logs.js"></script>
+
+</body>
+</html>

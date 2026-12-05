@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/theme.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network Security Scanner — OT Security</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/shared.css">
+
+<style>
+  .scan-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 900px) {
+    .scan-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .scan-card {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .scan-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .scan-card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background: var(--primary-subtle);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .scan-card h2,
+  .scan-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--slate-900);
+  }
+
+  .scan-card p {
+    color: var(--slate-600);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .field {
+    margin-top: 16px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slate-700);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    background: white;
+    color: var(--slate-900);
+    font-size: 13.5px;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+
+  .field input:focus,
+  .field select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-glow);
+  }
+
+  .quick-targets-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .chip-btn {
+    background: var(--slate-100);
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--slate-700);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .chip-btn:hover {
+    background: var(--primary-subtle);
+    border-color: var(--primary-border);
+    color: var(--primary);
+  }
+
+  .profile-preset-card {
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--slate-50);
+  }
+
+  .profile-preset-card:hover {
+    border-color: var(--primary);
+    background: var(--primary-subtle);
+  }
+
+  .profile-preset-card.active {
+    border-color: var(--primary);
+    background: var(--primary-subtle);
+    box-shadow: 0 0 0 1px var(--primary);
+  }
+
+  .profile-preset-card .preset-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--slate-900);
+  }
+
+  .profile-preset-card .preset-desc {
+    font-size: 11.5px;
+    color: var(--slate-500);
+    margin-top: 2px;
+    font-family: var(--font-mono);
+  }
+
+  .help {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--slate-500);
+  }
+
+  .button-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+
+  .scan-status {
+    display: none;
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+    border: 1px solid transparent;
+  }
+
+  .scan-status:not(:empty) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .scan-status.error {
+    display: flex;
+    background: #FEF2F2;
+    border-color: #FECACA;
+    color: #991B1B;
+  }
+
+  .scan-status.success {
+    display: flex;
+    background: #ECFDF5;
+    border-color: #A7F3D0;
+    color: #065F46;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin: 24px 0;
+  }
+
+  .metric {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .metric .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--slate-500);
+    font-weight: 600;
+  }
+
+  .metric .value {
+    margin-top: 6px;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--slate-900);
+    font-family: var(--font-mono);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-md);
+  }
+
+  .severity {
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  .severity.Critical {
+    color: #991b1b;
+  }
+
+  .severity.High {
+    color: var(--danger);
+  }
+
+  .severity.Medium {
+    color: var(--warning);
+  }
+
+  .severity.Info {
+    color: var(--slate-500);
+  }
+
+  .finding-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .finding {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-left: 4px solid var(--danger);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .finding strong {
+    color: var(--slate-900);
+    font-size: 13.5px;
+  }
+
+  .finding p {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--slate-600);
+    line-height: 1.5;
+  }
+
+  .command-box {
+    background: #0c1017;
+    color: #38bdf8;
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    font: 12.5px var(--font-mono);
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    border: 1px solid #243044;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+  }
+
+  .empty {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--slate-400);
+    background: white;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--slate-200);
+    font-size: 13px;
+  }
+</style>
+</head>
+
+<body>
+
+<header id="appNavbar"></header>
+
+<main>
+
+  <div class="page-header">
+    <h1 class="page-title">Network Security & Port Scanner</h1>
+    <p class="page-desc">Defensive port scanning, service probing, and unauthorized exposure verification against authorized industrial network assets.</p>
+  </div>
+
+  <div id="loadingMsg">Loading network security scanner...</div>
+
+  <div id="content" style="display:none;">
+
+    <div class="scan-grid">
+
+      <section class="scan-card">
+        <div class="scan-card-header">
+          <div class="scan-card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+          </div>
+          <div>
+            <h2>Defensive Port & Service Assessment</h2>
+          </div>
+        </div>
+
+        <p>
+          Perform an authorized TCP port and service assessment against a local or private OT network asset.
+        </p>
+
+        <div class="field">
+          <label for="target">Target Host / IP</label>
+          <input
+            id="target"
+            type="text"
+            placeholder="127.0.0.1 or 192.168.1.10"
+            value="127.0.0.1"
+            autocomplete="off"
+          >
+
+          <div class="quick-targets-row">
+            <span style="font-size: 11px; color: var(--slate-500); font-weight: 600;">QUICK TARGETS:</span>
+            <button type="button" class="chip-btn" data-target="127.0.0.1">127.0.0.1 (Localhost)</button>
+            <button type="button" class="chip-btn" data-target="192.168.1.1">192.168.1.1 (Gateway)</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="profile">Assessment Profile</label>
+          <select id="profile"></select>
+          <div id="profileDescription" class="help"></div>
+        </div>
+
+        <div class="field" id="customPortsField" style="display:none;">
+          <label for="customPorts">Custom TCP Ports</label>
+          <input
+            id="customPorts"
+            type="text"
+            placeholder="22,80,443,502,8080"
+          >
+          <div class="help">
+            Maximum 128 ports. Only TCP ports are assessed.
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button class="btn btn-primary" id="scanBtn">
+            Run Assessment
+          </button>
+          <button class="btn btn-secondary" id="clearBtn">
+            Clear
+          </button>
+        </div>
+
+        <div id="status" class="scan-status"></div>
+      </section>
+
+      <section class="scan-card">
+        <div class="scan-card-header">
+          <div class="scan-card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div>
+            <h3>Scan Profiles & Presets</h3>
+          </div>
+        </div>
+
+        <p style="margin-bottom: 14px;">
+          Select a preset below to instantly configure your assessment target and ports:
+        </p>
+
+        <div class="profile-preset-card" data-profile="quick">
+          <div>
+            <div class="preset-name">Quick Assessment</div>
+            <div class="preset-desc">Top 16 ports (HTTP, SSH, MySQL, SMB, MSRPC, RDP)</div>
+          </div>
+          <span style="font-size: 11px; color: var(--primary); font-weight: 600;">Select &rarr;</span>
+        </div>
+
+        <div class="profile-preset-card" data-profile="ot">
+          <div>
+            <div class="preset-name">OT / Industrial Control</div>
+            <div class="preset-desc">Modbus/TCP (502), DNP3 (20000), IEC-104 (2404), EtherNet/IP (44818), BACnet (47808)</div>
+          </div>
+          <span style="font-size: 11px; color: var(--primary); font-weight: 600;">Select &rarr;</span>
+        </div>
+
+        <div class="profile-preset-card" data-profile="web">
+          <div>
+            <div class="preset-name">Web Services</div>
+            <div class="preset-desc">Common web ports (80, 443, 3000, 5000, 8080, 8443, 9000)</div>
+          </div>
+          <span style="font-size: 11px; color: var(--primary); font-weight: 600;">Select &rarr;</span>
+        </div>
+
+        <div class="profile-preset-card" data-profile="common">
+          <div>
+            <div class="preset-name">Common 100</div>
+            <div class="preset-desc">Nmap standard top 100 TCP service ports</div>
+          </div>
+          <span style="font-size: 11px; color: var(--primary); font-weight: 600;">Select &rarr;</span>
+        </div>
+
+        <div class="profile-preset-card" data-profile="custom">
+          <div>
+            <div class="preset-name">Custom Ports</div>
+            <div class="preset-desc">Enter arbitrary TCP ports (up to 128)</div>
+          </div>
+          <span style="font-size: 11px; color: var(--primary); font-weight: 600;">Select &rarr;</span>
+        </div>
+      </section>
+
+    </div>
+
+    <div id="results" style="display:none;">
+
+      <div class="summary-grid">
+        <div class="metric">
+          <div class="label">Target</div>
+          <div class="value" id="mTarget">&mdash;</div>
+        </div>
+
+        <div class="metric">
+          <div class="label">Host</div>
+          <div class="value" id="mHost">&mdash;</div>
+        </div>
+
+        <div class="metric">
+          <div class="label">Ports Assessed</div>
+          <div class="value" id="mScanned">0</div>
+        </div>
+
+        <div class="metric">
+          <div class="label">Open Ports</div>
+          <div class="value" id="mOpen">0</div>
+        </div>
+
+        <div class="metric">
+          <div class="label">Risky Ports</div>
+          <div class="value" id="mRisky">0</div>
+        </div>
+
+        <div class="metric">
+          <div class="label">Duration</div>
+          <div class="value" id="mDuration">0s</div>
+        </div>
+      </div>
+
+      <section class="scan-card">
+        <h3>Open Ports & Service Detection</h3>
+        <p id="resolvedAddress" style="margin-top: 4px; font-family: var(--font-mono); font-size: 12px;"></p>
+
+        <div class="table-wrap" style="margin-top:16px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Port</th>
+                <th>State</th>
+                <th>Service</th>
+                <th>Product / Version</th>
+                <th>Reason</th>
+                <th>Risk</th>
+              </tr>
+            </thead>
+            <tbody id="portsBody"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyPorts" class="empty" style="display:none; margin-top: 14px;">
+          No open ports were detected in the selected profile.
+        </div>
+      </section>
+
+      <section class="scan-card" style="margin-top:20px;">
+        <h3>Security Findings</h3>
+        <div id="findings" class="finding-list"></div>
+      </section>
+
+      <section class="scan-card" style="margin-top:20px;">
+        <h3>Executed Assessment</h3>
+        <div id="command" class="command-box" style="margin-top: 12px;"></div>
+      </section>
+
+    </div>
+
+  </div>
+
+</main>
+
+<script src="js/pagesConfig.js"></script>
+<script>window.PAGE_ID = "attack-simulation";</script>
+<script src="js/navbar.js"></script>
+<script src="js/pageGuard.js"></script>
+<script src="js/security.js"></script>
+<script src="js/attack-simulation.js"></script>
+
+</body>
+</html>

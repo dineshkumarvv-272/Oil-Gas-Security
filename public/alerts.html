@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/theme.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Alerts — OT Security</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/shared.css">
+<style>
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: 1px solid var(--slate-200);
+    background: white;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--slate-600);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active {
+    background: var(--slate-900);
+    color: white;
+    border-color: var(--slate-900);
+    box-shadow: var(--shadow-xs);
+  }
+  .tab-btn .count {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 11px;
+    opacity: 0.8;
+  }
+
+  .alert-card {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    padding: 18px 22px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    border-left: 4px solid var(--slate-400);
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+    transition: all 0.15s ease;
+  }
+  .alert-card:hover {
+    box-shadow: var(--shadow-md);
+  }
+  .alert-card.critical, .alert-card.high { border-left-color: var(--danger); }
+  .alert-card.medium { border-left-color: var(--warning); }
+  .alert-card.low { border-left-color: var(--primary); }
+  .alert-card.info { border-left-color: var(--success); }
+
+  .alert-card.dismissed { opacity: 0.45; }
+
+  .alert-main { flex: 1; }
+  .alert-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .alert-title { font-weight: 700; font-size: 14.5px; color: var(--slate-900); }
+  .alert-desc { font-size: 13px; color: var(--slate-600); line-height: 1.5; }
+  .alert-action { font-size: 12.5px; color: var(--primary); margin-top: 8px; font-weight: 600; }
+  .alert-meta { font-size: 11.5px; color: var(--slate-400); margin-top: 8px; font-family: var(--font-mono); }
+
+  .severity-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+  }
+  .severity-tag.critical, .severity-tag.high { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+  .severity-tag.medium { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
+  .severity-tag.low { background: var(--primary-subtle); color: var(--primary); border: 1px solid var(--primary-border); }
+  .severity-tag.info { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+
+  .category-tag {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--slate-500);
+    background: var(--slate-100);
+    border: 1px solid var(--slate-200);
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .dismiss-btn {
+    background: transparent;
+    border: 1px solid var(--slate-200);
+    color: var(--slate-500);
+    cursor: pointer;
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .dismiss-btn:hover { background: var(--slate-100); color: var(--slate-900); }
+
+  .empty-note {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--slate-400);
+    background: white;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--slate-200);
+  }
+</style>
+</head>
+<body>
+
+  <header id="appNavbar"></header>
+
+  <main>
+    <div class="page-header">
+      <h1 class="page-title">Security & System Alerts</h1>
+      <p class="page-desc">Prioritized triage queue monitoring MITRE ATT&CK detections, unauthorized access attempts, and audit events.</p>
+    </div>
+
+    <div id="loadingMsg">Loading alert queue...</div>
+
+    <div id="content" style="display:none;">
+      <div class="tabs" id="tabRow">
+        <button class="tab-btn active" data-filter="all">All Alerts</button>
+        <button class="tab-btn" data-filter="security">Security Threats</button>
+        <button class="tab-btn" data-filter="activity">Activity & Audit</button>
+      </div>
+
+      <div id="alertsList"></div>
+    </div>
+  </main>
+
+  <script src="js/pagesConfig.js"></script>
+  <script>window.PAGE_ID = "alerts";</script>
+  <script src="js/navbar.js"></script>
+  <script src="js/pageGuard.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/alerts.js"></script>
+
+</body>
+</html>

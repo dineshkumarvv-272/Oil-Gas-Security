@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/theme.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facility Timeline — OT Security</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/shared.css">
+<style>
+  .timeline-intro {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 22px 28px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .timeline-intro h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--slate-900);
+    margin-bottom: 4px;
+  }
+  .timeline-intro p {
+    font-size: 13.5px;
+    color: var(--slate-500);
+  }
+
+  .timeline-filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .timeline-filter-btn {
+    padding: 7px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--slate-200);
+    background: white;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--slate-600);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .timeline-filter-btn.active {
+    background: var(--slate-900);
+    color: white;
+    border-color: var(--slate-900);
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* Date Horizon Header */
+  .timeline-date-group {
+    margin-bottom: 28px;
+  }
+  .timeline-date-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--slate-100);
+    color: var(--slate-800);
+    border: 1px solid var(--slate-200);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+  }
+
+  /* Spine & Story Nodes */
+  .storyline-stream {
+    position: relative;
+    padding-left: 32px;
+  }
+  .storyline-stream::before {
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    background: var(--slate-200);
+  }
+
+  .story-card {
+    position: relative;
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--slate-200);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .story-card:hover {
+    transform: translateX(4px);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Node Markers on the spine */
+  .story-node {
+    position: absolute;
+    left: -29px;
+    top: 16px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid var(--slate-900);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 3px white;
+    z-index: 2;
+  }
+  .story-card.block .story-node { border-color: #D97706; }
+  .story-card.auth .story-node { border-color: var(--success); }
+  .story-card.security .story-node { border-color: var(--danger); }
+  .story-card.user .story-node { border-color: var(--primary); }
+
+  .story-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .story-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--slate-900);
+    letter-spacing: -0.01em;
+  }
+  .story-time-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--slate-400);
+  }
+  .story-rel-time {
+    background: var(--slate-100);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+    color: var(--slate-700);
+    font-size: 11.5px;
+  }
+
+  .story-body {
+    font-size: 13.5px;
+    color: var(--slate-700);
+    line-height: 1.5;
+  }
+  .story-extra {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+  .story-badge {
+    background: var(--slate-100);
+    border: 1px solid var(--slate-200);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--slate-700);
+  }
+  .story-link {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .story-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+  <header id="appNavbar"></header>
+
+  <main>
+    <div class="page-header">
+      <h1 class="page-title">Operational Facility Timeline</h1>
+      <p class="page-desc">Sequential narrative stream integrating live OT sensor blocks, system sessions, and defensive security measures.</p>
+    </div>
+
+    <div id="loadingMsg">Synchronizing operational history...</div>
+
+    <div id="content" style="display:none;">
+      <!-- Intro Banner -->
+      <div class="timeline-intro">
+        <div>
+          <h3>Operational Stream Pulse</h3>
+          <p>Chronological feed synthesizing sensor data blocks and platform access logs.</p>
+        </div>
+        <div style="font-size:12.5px; color:var(--slate-500); font-weight:500;">
+          Streaming last <strong id="eventCountDisplay">0</strong> facility events.
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="timeline-filters" id="timelineFilters">
+        <button class="timeline-filter-btn active" data-filter="all">All Chronology</button>
+        <button class="timeline-filter-btn" data-filter="block">Sensor Data Blocks</button>
+        <button class="timeline-filter-btn" data-filter="security">Security & Defense</button>
+        <button class="timeline-filter-btn" data-filter="auth">Sessions & Access</button>
+        <button class="timeline-filter-btn" data-filter="user">User Lifecycle</button>
+      </div>
+
+      <!-- Grouped Storyline Container -->
+      <div id="timelineContainer"></div>
+
+      <p class="footnote" style="margin-top:24px; text-align:center;" id="summaryText"></p>
+    </div>
+  </main>
+
+  <script src="js/pagesConfig.js"></script>
+  <script>window.PAGE_ID = "timeline";</script>
+  <script src="js/navbar.js"></script>
+  <script src="js/pageGuard.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/timeline.js"></script>
+
+</body>
+</html>

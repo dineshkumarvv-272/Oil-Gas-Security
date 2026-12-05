@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+serviceAccountKey.json
+**/serviceAccountKey.json
+*.pem
+*.key
+certs/*.srl

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/theme.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cryptographic Ledger — OT Security</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/shared.css">
+<style>
+  .chain-overview-banner {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 22px 28px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .chain-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .chain-metric-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--slate-400);
+    letter-spacing: 0.06em;
+  }
+  .chain-metric-val {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--slate-900);
+    letter-spacing: -0.015em;
+  }
+
+  .explorer-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    background: white;
+    border: 1px solid var(--slate-300);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    flex: 1;
+    max-width: 440px;
+    box-shadow: var(--shadow-xs);
+    gap: 8px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .search-box:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-glow);
+  }
+  .search-icon {
+    color: var(--slate-400);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+  .search-box input {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-size: 13.5px;
+    font-family: var(--font-sans);
+    color: var(--slate-900);
+    background: transparent;
+    padding: 0;
+  }
+  .search-clear-btn {
+    background: transparent;
+    border: none;
+    color: var(--slate-400);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease;
+  }
+  .search-clear-btn:hover {
+    color: var(--slate-800);
+  }
+  .view-toggle {
+    display: flex;
+    background: var(--slate-100);
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 3px;
+  }
+  .view-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--slate-600);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .view-btn.active {
+    background: white;
+    color: var(--slate-900);
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* Block Cards View */
+  .blocks-chain {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .block-card {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 22px 26px;
+    box-shadow: var(--shadow-sm);
+    border-left: 4px solid var(--slate-800);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .block-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: #CBD5E1;
+  }
+  .block-card.genesis {
+    border-left-color: #D97706;
+    background: linear-gradient(180deg, #FFFFFF, #FFFDF8);
+  }
+
+  .block-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--slate-100);
+    padding-bottom: 14px;
+  }
+  .block-id-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .block-index-badge {
+    background: #0f172a;
+    color: #38bdf8;
+    border: 1px solid #1e293b;
+    padding: 4px 12px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: 12.5px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.03em;
+  }
+  .block-card.genesis .block-index-badge {
+    background: #D97706;
+    color: white;
+    border-color: #B45309;
+  }
+  .block-timestamp {
+    font-size: 13px;
+    color: var(--slate-500);
+  }
+  .block-verify-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--success);
+    background: var(--success-bg);
+    border: 1px solid var(--success-border);
+    padding: 3px 10px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* Telemetry Chips */
+  .telemetry-chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .telemetry-chip {
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .chip-label {
+    font-size: 11px;
+    color: var(--slate-500);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .chip-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--slate-900);
+    font-family: var(--font-mono);
+  }
+
+  /* Hashes */
+  .hashes-grid {
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+  }
+  .hash-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .hash-label {
+    color: var(--slate-500);
+    font-weight: 700;
+    min-width: 110px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .hash-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    word-break: break-all;
+    flex: 1;
+  }
+  .hash-str {
+    color: var(--slate-900);
+    font-weight: 600;
+  }
+  .copy-btn {
+    background: white;
+    border: 1px solid var(--slate-300);
+    color: var(--slate-700);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: all 0.15s ease;
+  }
+  .copy-btn:hover {
+    background: var(--slate-900);
+    color: white;
+    border-color: var(--slate-900);
+  }
+
+  .table-hash {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--slate-900);
+    background: var(--slate-100);
+    padding: 3px 6px;
+    border-radius: 4px;
+  }
+  .table-chip {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--slate-100);
+    border: 1px solid var(--slate-200);
+    margin-right: 4px;
+    font-family: var(--font-mono);
+  }
+  .block-height-text {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--slate-900);
+    font-size: 13.5px;
+  }
+  .empty-search-card {
+    text-align: center;
+    padding: 48px 24px;
+    background: white;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--slate-200);
+    box-shadow: var(--shadow-sm);
+  }
+  .empty-search-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--slate-800);
+    margin-bottom: 8px;
+  }
+  .empty-search-desc {
+    font-size: 13px;
+    color: var(--slate-500);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  html.dark-theme .empty-search-card,
+  body.dark-theme .empty-search-card {
+    background: #21252f !important;
+    border-color: #2e3442 !important;
+  }
+  html.dark-theme .empty-search-title,
+  body.dark-theme .empty-search-title {
+    color: #f1f5f9 !important;
+  }
+  html.dark-theme .empty-search-desc,
+  body.dark-theme .empty-search-desc {
+    color: #94a3b8 !important;
+  }
+</style>
+</head>
+<body>
+
+  <header id="appNavbar"></header>
+
+  <main>
+    <div class="page-header">
+      <h1 class="page-title">Cryptographic Blockchain Ledger</h1>
+      <p class="page-desc">Tamper-evident append-only chain for industrial process verification and immutable ledger auditing.</p>
+    </div>
+
+    <div id="loadingMsg">Synchronizing cryptographic chain records...</div>
+
+    <div id="content" style="display:none;">
+      <!-- Overview Banner -->
+      <div class="chain-overview-banner">
+        <div class="chain-metric">
+          <span class="chain-metric-label">Total Valid Blocks</span>
+          <span class="chain-metric-val" id="totalBlocksCount">—</span>
+        </div>
+        <div class="chain-metric">
+          <span class="chain-metric-label">Latest Chain Height</span>
+          <span class="chain-metric-val" id="latestBlockIndex">—</span>
+        </div>
+        <div class="chain-metric">
+          <span class="chain-metric-label">Cryptographic Proof</span>
+          <span class="chain-metric-val" style="color:var(--success); font-size:16px;">SHA-256 HASH CHAIN</span>
+        </div>
+        <div class="chain-metric">
+          <span class="chain-metric-label">Backup Architecture</span>
+          <span class="chain-metric-val" style="font-size:16px; color:var(--primary);">Write-Once Firestore</span>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="explorer-toolbar">
+        <div class="search-box">
+          <span class="search-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input type="text" id="searchInput" placeholder="Search by Block Index (e.g. 54, #54), Hash, Sensor data...">
+          <button id="clearSearchBtn" class="search-clear-btn" type="button" title="Clear search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="view-toggle">
+          <button class="view-btn active" id="cardsViewBtn">Block Cards</button>
+          <button class="view-btn" id="tableViewBtn">Compact Ledger</button>
+        </div>
+      </div>
+
+      <!-- Cards View -->
+      <div id="cardsView" class="blocks-chain"></div>
+
+      <!-- Table View -->
+      <div id="tableView" style="display:none;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Height</th>
+              <th>Recorded At</th>
+              <th>Sensor Readings</th>
+              <th>Block Hash</th>
+              <th>Previous Link</th>
+            </tr>
+          </thead>
+          <tbody id="blocksTableBody"></tbody>
+        </table>
+      </div>
+
+      <p class="footnote" style="margin-top:24px; text-align:center;" id="footnoteText"></p>
+    </div>
+  </main>
+
+  <script src="js/pagesConfig.js"></script>
+  <script>window.PAGE_ID = "blockchain-explorer";</script>
+  <script src="js/navbar.js"></script>
+  <script src="js/pageGuard.js"></script>
+  <script src="js/blockchain-explorer.js"></script>
+
+</body>
+</html>

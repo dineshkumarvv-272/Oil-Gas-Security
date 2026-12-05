@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/theme.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compliance Reports — OT Security</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/shared.css">
+<style>
+  .filter-card {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .filter-card .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 0;
+  }
+  .filter-card label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--slate-500);
+    letter-spacing: 0.05em;
+  }
+  .filter-card input[type="date"] {
+    padding: 9px 14px;
+    border: 1px solid var(--slate-300);
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    font-family: var(--font-sans);
+    background: white;
+  }
+
+  .report-actions-bar {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 20px 26px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    border-left: 4px solid var(--primary);
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .summary-card {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    padding: 18px 22px;
+    box-shadow: var(--shadow-sm);
+    border-left: 4px solid var(--primary);
+  }
+  .summary-card .num {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--slate-900);
+    letter-spacing: -0.015em;
+    font-family: var(--font-mono);
+  }
+  .summary-card .lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--slate-400);
+    letter-spacing: 0.04em;
+    margin-top: 4px;
+  }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--slate-900);
+    letter-spacing: -0.01em;
+    margin: 28px 0 12px;
+  }
+
+  .download-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+</style>
+</head>
+<body>
+
+  <header id="appNavbar"></header>
+
+  <main>
+    <div class="page-header">
+      <h1 class="page-title">Executive & Compliance Reports</h1>
+      <p class="page-desc">Generate exportable PDF and Word documents summarizing sensor history, cryptographic block validations, and audit trails.</p>
+    </div>
+
+    <div id="loadingMsg">Preparing reporting tools...</div>
+
+    <div id="content" style="display:none;">
+      <div class="filter-card">
+        <div class="field">
+          <label for="fromDate">Start Date</label>
+          <input type="date" id="fromDate">
+        </div>
+        <div class="field">
+          <label for="toDate">End Date</label>
+          <input type="date" id="toDate">
+        </div>
+        <button class="btn btn-primary" id="generateBtn">Generate Report Preview</button>
+      </div>
+
+      <p class="status-msg" id="statusMsg" style="margin-bottom: 18px;"></p>
+
+      <div id="reportOutput" style="display:none;">
+        <!-- Top action bar with immediate download buttons as requested -->
+        <div class="report-actions-bar">
+          <div>
+            <h3 style="font-size:16px; font-weight:700; margin-bottom: 4px;">Report Generated</h3>
+            <p style="font-size:13px; color:var(--slate-500); margin:0;">Download formatted documents or review sensor readings breakdown below:</p>
+          </div>
+          <div class="download-row">
+            <button class="btn btn-primary" id="downloadPdfBtn">Download PDF Report</button>
+            <button class="btn btn-secondary" id="downloadDocxBtn">Download Word (.docx)</button>
+          </div>
+        </div>
+
+        <div class="summary-grid" id="summaryGrid"></div>
+
+        <div class="section-title" id="blocksTitle"></div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Height</th><th>Timestamp</th><th>Sensor Readings</th><th>SHA-256 Hash</th></tr>
+          </thead>
+          <tbody id="blocksBody"></tbody>
+        </table>
+
+        <div class="section-title" id="logsTitle"></div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Timestamp</th><th>Action Type</th><th>Event Summary</th></tr>
+          </thead>
+          <tbody id="logsBody"></tbody>
+        </table>
+
+        <div class="download-row" style="margin-top: 24px;">
+          <button class="btn btn-primary download-pdf-mirror">Download PDF Report</button>
+          <button class="btn btn-secondary download-docx-mirror">Download Word (.docx)</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/pagesConfig.js"></script>
+  <script>window.PAGE_ID = "reports";</script>
+  <script src="js/navbar.js"></script>
+  <script src="js/pageGuard.js"></script>
+  <script src="js/reports.js"></script>
+
+</body>
+</html>
